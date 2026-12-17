@@ -33,34 +33,56 @@ powershell -c "irm bun.sh/install.ps1 | iex"
 
 ```bash
 curl -fsSL https://bun.sh/install | bash
-source ~/.bashrc
+source ~/.bash_profile
 ```
 
 **macOS**:
 
 ```bash
 curl -fsSL https://bun.sh/install | bash
-source ~/.zshrc
 ```
 
-Close and reopen your terminal after the install. Then check it:
+After the install, close and open a new terminal, or load the file the installer says it changed. Then check Bun:
 
 ```
 bun --version
 ```
 
-If Bun is not found on Windows, close and reopen `cmd` first. Then use the full path if needed:
+#### If `bun` is not found right after the install
 
-```
-%USERPROFILE%\.bun\bin\bun.exe --version
-```
+The installer adds `~/.bun/bin` to your PATH. It also prints the file it changed. If `bun --version` fails with `command not found` or `is not recognized`, the current terminal has not loaded that file yet. Use the fix for your platform:
 
-On Linux and macOS, Bun is installed to `~/.bun/bin/bun`. If `bun` is not found after a new terminal, add it to your PATH:
+| Platform | Fix |
+| --- | --- |
+| **Windows** (`cmd` / PowerShell) | Close the window and open a new `cmd` or PowerShell. If it still fails, call Bun by its full path (see below), or add `%USERPROFILE%\.bun\bin` to your user PATH in **Edit environment variables for your account**, then open a new terminal. |
+| **RHEL 10 / Fedora / Linux** | Run `source ~/.bash_profile` (the installer adds the PATH line to `~/.bash_profile`, not `~/.bashrc`). A new terminal also works. If it still fails, call Bun by its full path. |
+| **macOS** (zsh) | Run `source` on the file the installer printed (often `~/.zshrc` or `~/.zprofile`), or open a new terminal. If it still fails, call Bun by its full path. |
+
+Full path to the Bun program, if `bun` is still not found:
+
+| Platform | Command |
+| --- | --- |
+| Windows | `%USERPROFILE%\.bun\bin\bun.exe --version` (and `%USERPROFILE%\.bun\bin\bun.exe run server.ts`) |
+| RHEL 10 / Linux / macOS | `~/.bun/bin/bun --version` (and `~/.bun/bin/bun run server.ts`) |
+
+Temporary PATH fix for Linux or macOS, for the current terminal only:
 
 ```bash
 export PATH="$HOME/.bun/bin:$PATH"
 ```
 
+Harmless messages:
+
+- On RHEL 10, `GDBus.Error ... PackageKit ... Could not activate remote peer` may show after `bun: command not found`. It comes from the shell looking for the missing command. It stops when `bun` works.
+- On macOS, if the installer changed a different file than `~/.zshrc` (look at the `Added ... to $PATH in ...` line), source that file instead. A new terminal loads the shell profile automatically.
+
+#### Check after the fix
+
+```
+bun --version
+```
+
+A version number like `1.4.x` means Bun is ready. You do not need to install Bun again.
 ### Install Git (optional)
 
 | Platform | Command |
@@ -278,8 +300,8 @@ The browser side needs no add-ons and no internet. The server binds to `127.0.0.
 
 ## 7. Troubleshooting
 
-**`'bun' is not recognized` (Windows)**
-Close and reopen the terminal after installing Bun. If it still fails, use the full path: `%USERPROFILE%\.bun\bin\bun.exe run server.ts`.
+**`'bun' is not recognized` or `bun: command not found` (all platforms)**
+The current terminal has not loaded the PATH change from the Bun installer yet. Close and open a new terminal, or run `source ~/.bash_profile` on RHEL 10. If it still fails, use the full path: `%USERPROFILE%\.bun\bin\bun.exe run server.ts` on Windows, or `~/.bun/bin/bun run server.ts` on RHEL 10 and macOS. See "If `bun` is not found right after the install" in section 1.
 
 **`'bash' is not recognized` or `'git' is not recognized` (Windows)**
 You do not need them. Run `bun run server.ts` instead. If you want Bash, install Git for Windows and use Git Bash.
